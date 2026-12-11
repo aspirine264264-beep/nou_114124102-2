@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的旅遊行程展示站 V2</title>
+  <style>
+    :root {
+      --bg-cream: #FAF8F5;
+      --card-white: #FFFFFF;
+      --forest-green: #2E6F40;
+      --forest-dark: #21522E;
+      --forest-light: #E8F3EC;
+      --sky-blue: #2B8CBE;
+      --sky-light: #E3F2FD;
+      --gold-bg: #FFF8E7;
+      --gold-text: #9A6700;
+      --gold-border: #F3D999;
+      --text-main: #2D312E;
+      --text-muted: #646E68;
+      --border-color: #E2DDD5;
+      --danger-red: #D9534F;
+      --shadow-soft: 0 4px 14px rgba(46, 111, 64, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* 頂部行程總覽區 */
+    .hero-header {
+      background: linear-gradient(135deg, var(--forest-green) 0%, #3B8751 60%, var(--sky-blue) 100%);
+      color: #FFFFFF;
+      padding: 36px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .hero-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .trip-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.2);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-date {
+      font-size: 1.05rem;
+      opacity: 0.95;
+      margin-bottom: 10px;
+    }
+
+    .hero-highlight {
+      font-size: 1rem;
+      background-color: rgba(255, 255, 255, 0.15);
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      max-width: 100%;
+    }
+
+    .btn-edit-trip {
+      background-color: #FFFFFF;
+      color: var(--forest-green);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background-color 0.2s;
+    }
+
+    .btn-edit-trip:hover {
+      background-color: var(--forest-light);
+      transform: translateY(-1px);
+    }
+
+    .main-container {
+      max-width: 1040px;
+      margin: 28px auto 0;
+      padding: 0 16px;
+    }
+
+    /* 行程總預算統計橫幅 */
+    .budget-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .budget-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .budget-label {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--gold-text);
+    }
+
+    .budget-amount {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--forest-green);
+    }
+
+    .budget-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* 篩選列與操作列 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      background-color: var(--card-white);
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--forest-green);
+      color: var(--forest-green);
+    }
+
+    .filter-btn.active {
+      background-color: var(--forest-green);
+      color: #FFFFFF;
+      border-color: var(--forest-green);
+      font-weight: 600;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--forest-green);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--forest-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--sky-light);
+      color: var(--sky-blue);
+      border: 1px solid #B8DDF7;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: #D0E9FC;
+    }
+
+    /* 表單面板 */
+    .form-panel {
+      display: none;
+      background-color: var(--card-white);
+      border: 2px solid var(--forest-green);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .form-panel.open {
+      display: block;
+    }
+
+    .form-title {
+      font-size: 1.2rem;
+      color: var(--forest-green);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background-color: #FCFBFA;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--sky-blue);
+      background-color: #FFFFFF;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .btn-cancel {
+      background-color: #EFECE6;
+      color: var(--text-muted);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* 旅遊地點卡片網格 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .place-card {
+      background-color: var(--card-white);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border-top: 5px solid var(--forest-green);
+    }
+
+    .place-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(46, 111, 64, 0.13);
+    }
+
+    .place-card[data-category="美食"] { border-top-color: #E07A5F; }
+    .place-card[data-category="住宿"] { border-top-color: var(--sky-blue); }
+    .place-card[data-category="交通"] { border-top-color: #5C7AEA; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tag-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-category {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background-color: var(--forest-light);
+      color: var(--forest-green);
+    }
+
+    .place-card[data-category="美食"] .tag-category {
+      background-color: #FCECE8;
+      color: #C85A3B;
+    }
+
+    .place-card[data-category="住宿"] .tag-category {
+      background-color: var(--sky-light);
+      color: var(--sky-blue);
+    }
+
+    .place-card[data-category="交通"] .tag-category {
+      background-color: #ECEFFE;
+      color: #4661C9;
+    }
+
+    .tag-day {
+      font-size: 0.82rem;
+      color: var(--sky-blue);
+      background-color: var(--sky-light);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .tag-cost {
+      font-size: 0.84rem;
+      color: var(--gold-text);
+      background-color: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .place-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .info-item {
+      background-color: var(--bg-cream);
+      padding: 8px 12px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
+
+    .info-label {
+      font-weight: 700;
+      color: var(--forest-green);
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+    }
+
+    .card-footer {
+      display: flex;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .btn-card {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s;
+      text-align: center;
+    }
+
+    .btn-copy {
+      color: var(--forest-green);
+      border-color: #B7DEC2;
+      background-color: var(--forest-light);
+      flex: 1.6;
+    }
+
+    .btn-copy:hover {
+      background-color: #D5ECDC;
+    }
+
+    .btn-edit {
+      color: var(--sky-blue);
+    }
+
+    .btn-edit:hover {
+      background-color: var(--sky-light);
+    }
+
+    .btn-delete {
+      color: var(--danger-red);
+    }
+
+    .btn-delete:hover {
+      background-color: #FDECEA;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background-color: var(--card-white);
+      border-radius: 16px;
+      border: 1px dashed var(--border-color);
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background-color: var(--forest-dark);
+      color: #FFFFFF;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .hero-title { font-size: 1.55rem; }
+      .budget-bar { flex-direction: column; align-items: flex-start; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .action-group { justify-content: stretch; }
+      .action-group button { flex: 1; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-container">
+      <span class="trip-badge">🌿 我的旅遊行程展示站 V2</span>
+      <h1 class="hero-title" id="displayTripTitle">花東森呼吸・四天三夜慢活之旅</h1>
+      <p class="hero-date" id="displayTripDate">📅 出發日期：2026/12/20 ～ 2026/12/23</p>
+      <div>
+        <p class="hero-highlight" id="displayTripHighlight">✨ 行程亮點：遠離城市喧囂，收集太平洋海風、在地美食與山林秘境！</p>
+      </div>
+      <button class="btn-edit-trip" onclick="toggleTripForm()">✏️ 編輯頂部行程總覽</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <section class="form-panel" id="tripFormPanel">
+      <h2 class="form-title">✏️ 編輯頂部行程總覽</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="inputTripTitle">旅遊主題名稱 *</label>
+          <input type="text" id="inputTripTitle" maxlength="40" placeholder="例如：東京秋末微旅行">
+        </div>
+        <div class="form-group">
+          <label for="inputTripDate">出發／回程日期</label>
+          <input type="text" id="inputTripDate" maxlength="40" placeholder="例如：2026/11/25 ～ 2026/12/01">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="inputTripHighlight">一句話行程亮點</label>
+        <input type="text" id="inputTripHighlight" maxlength="80" placeholder="例如：吃遍在地排隊美食與夜景巡禮">
+      </div>
+      <div class="form-actions">
+        <button class="btn-cancel" onclick="toggleTripForm()">取消</button>
+        <button class="btn-primary" onclick="saveTripOverview()">儲存總覽資訊</button>
+      </div>
+    </section>
+
+    <section class="budget-bar" aria-label="行程預估總預算">
+      <div class="budget-info">
+        <span class="budget-label">💰 行程預估總預算：</span>
+        <span class="budget-amount" id="totalBudgetText">NT$ 0</span>
+      </div>
+      <span class="budget-sub" id="filteredBudgetText">目前篩選分類小計：NT$ 0（共 0 個地點）</span>
+    </section>
+
+    <section class="toolbar">
+      <div class="filter-group" id="filterGroup">
+        <button class="filter-btn active" data-filter="全部" onclick="setFilter('全部')">全部地點</button>
+        <button class="filter-btn" data-filter="景點" onclick="setFilter('景點')">🏞️ 景點</button>
+        <button class="filter-btn" data-filter="美食" onclick="setFilter('美食')">🍜 美食</button>
+        <button class="filter-btn" data-filter="住宿" onclick="setFilter('住宿')">🏨 住宿</button>
+        <button class="filter-btn" data-filter="交通" onclick="setFilter('交通')">🚆 交通</button>
+      </div>
+      <div class="action-group">
+        <button class="btn-secondary" onclick="resetDefaultData()">🔄 還原範例</button>
+        <button class="btn-primary" onclick="openPlaceForm()">＋ 新增旅遊地點</button>
+      </div>
+    </section>
+
+    <section class="form-panel" id="placeFormPanel">
+      <h2 class="form-title" id="placeFormTitle">➕ 新增旅遊地點卡片</h2>
+      <input type="hidden" id="editPlaceId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="placeName">地點名稱 *（必填）</label>
+          <input type="text" id="placeName" maxlength="40" placeholder="例如：七星潭海岸風景區">
+        </div>
+        <div class="form-group">
+          <label for="placeCategory">分類</label>
+          <select id="placeCategory">
+            <option value="景點">🏞️ 景點</option>
+            <option value="美食">🍜 美食</option>
+            <option value="住宿">🏨 住宿</option>
+            <option value="交通">🚆 交通</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="placeDay">所屬天數 / 區域</label>
+          <input type="text" id="placeDay" maxlength="25" placeholder="例如：Day 1・新城鄉">
+        </div>
+        <div class="form-group">
+          <label for="placeCost">預估花費金額（NT$）</label>
+          <input type="number" id="placeCost" min="0" step="1" placeholder="例如：350（免費填 0）">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="placeTransport">地址 / 交通方式</label>
+          <input type="text" id="placeTransport" maxlength="100" placeholder="例如：花蓮火車站搭台灣好行約 25 分鐘">
+        </div>
+        <div class="form-group">
+          <label for="placeNote">營業時間 / 門票或備註</label>
+          <input type="text" id="placeNote" maxlength="120" placeholder="例如：全天開放、免費參觀，建議傍晚看海">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-cancel" onclick="closePlaceForm()">取消</button>
+        <button class="btn-primary" onclick="savePlace()">儲存地點卡片</button>
+      </div>
+    </section>
+
+    <section class="cards-grid" id="cardsGrid"></section>
+
+  </main>
+
+  <div class="toast" id="toast">已複製到剪貼簿！</div>
+
+  <script>
+    const DEFAULT_TRIP = {
+      title: "花東森呼吸・四天三夜慢活之旅",
+      date: "📅 出發日期：2026/12/20 ～ 2026/12/23",
+      highlight: "✨ 行程亮點：遠離城市喧囂，收集太平洋海風、在地美食與山林秘境！"
+    };
+
+    const DEFAULT_PLACES = [
+      {
+        id: "p1",
+        name: "七星潭月牙灣",
+        category: "景點",
+        day: "Day 1・花蓮新城",
+        cost: 0,
+        transport: "花蓮縣新城鄉海岸路（建議租機車或搭台灣好行太魯閣線）",
+        note: "全天開放 / 免費參觀｜海風較大記得帶薄外套，適合看日出與疊石頭拍照。"
+      },
+      {
+        id: "p2",
+        name: "公正包子 & 廟口紅茶",
+        category: "美食",
+        day: "Day 1・花蓮市區",
+        cost: 250,
+        transport: "花蓮市仁愛街 46 號（距離火車站車程約 8 分鐘）",
+        note: "06:00–21:00｜小籠包必點一籠，搭配鋼管古早味紅茶與小西點。"
+      },
+      {
+        id: "p3",
+        name: "山海之間海景民宿",
+        category: "住宿",
+        day: "Day 1–2・壽豐鹽寮",
+        cost: 3200,
+        transport: "花蓮縣壽豐鄉鹽寮村（附免費停車位，15:00 後可入住）",
+        note: "已付訂金（雙人海景房）｜含隔日手作早餐，退房時間 11:00。"
+      }
+    ];
+
+    let tripData = JSON.parse(localStorage.getItem("myTripOverview_v2")) || { ...DEFAULT_TRIP };
+    let placesData = JSON.parse(localStorage.getItem("myTripPlaces_v2")) || [...DEFAULT_PLACES];
+    let currentFilter = "全部";
+
+    function init() {
+      renderTripOverview();
+      renderPlaces();
+    }
+
+    function renderTripOverview() {
+      document.getElementById("displayTripTitle").textContent = tripData.title;
+      document.getElementById("displayTripDate").textContent = tripData.date;
+      document.getElementById("displayTripHighlight").textContent = tripData.highlight;
+    }
+
+    function toggleTripForm() {
+      const panel = document.getElementById("tripFormPanel");
+      const isOpen = panel.classList.toggle("open");
+      if (isOpen) {
+        document.getElementById("inputTripTitle").value = tripData.title;
+        document.getElementById("inputTripDate").value = tripData.date.replace(/^📅 出發日期：/, "");
+        document.getElementById("inputTripHighlight").value = tripData.highlight.replace(/^✨ 行程亮點：/, "");
+      }
+    }
+
+    function saveTripOverview() {
+      const titleInput = document.getElementById("inputTripTitle").value.trim();
+      const dateInput = document.getElementById("inputTripDate").value.trim();
+      const highlightInput = document.getElementById("inputTripHighlight").value.trim();
+
+      if (!titleInput) {
+        alert("請輸入旅遊主題名稱喔！");
+        return;
+      }
+
+      tripData = {
+        title: titleInput,
+        date: dateInput ? `📅 出發日期：${dateInput}` : "📅 日期待定",
+        highlight: highlightInput ? `✨ 行程亮點：${highlightInput}` : "✨ 快樂出發去旅行！"
+      };
+
+      localStorage.setItem("myTripOverview_v2", JSON.stringify(tripData));
+      renderTripOverview();
+      toggleTripForm();
+      showToast("✅ 行程總覽已更新並自動保存！");
+    }
+
+    function setFilter(category) {
+      currentFilter = category;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === category);
+      });
+      renderPlaces();
+    }
+
+    function updateBudgetSummary(filteredList) {
+      const totalAll = placesData.reduce((sum, item) => sum + (Number(item.cost) || 0), 0);
+      const totalFiltered = filteredList.reduce((sum, item) => sum + (Number(item.cost) || 0), 0);
+
+      document.getElementById("totalBudgetText").textContent = `NT$ ${totalAll.toLocaleString()}`;
+      document.getElementById("filteredBudgetText").textContent =
+        `目前「${currentFilter}」小計：NT$ ${totalFiltered.toLocaleString()}（共 ${filteredList.length} 個地點）`;
+    }
+
+    function renderPlaces() {
+      const grid = document.getElementById("cardsGrid");
+      const filtered = currentFilter === "全部"
+        ? placesData
+        : placesData.filter(item => item.category === currentFilter);
+
+      updateBudgetSummary(filtered);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <p style="font-size:1.1rem; margin-bottom:8px;">🗺️ 目前「${currentFilter}」分類還沒有地點紀錄</p>
+            <p>點擊右上方「＋ 新增旅遊地點」開始建立你的口袋名單吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(place => {
+        const costNum = Number(place.cost) || 0;
+        const costBadge = costNum > 0 ? `💰 NT$ ${costNum.toLocaleString()}` : "💰 免費 / NT$ 0";
+        return `
+          <article class="place-card" data-category="${escapeHtml(place.category)}">
+            <div>
+              <div class="card-header">
+                <div class="tag-group">
+                  <span class="tag-category">${getCategoryIcon(place.category)} ${escapeHtml(place.category)}</span>
+                  <span class="tag-day">${escapeHtml(place.day || "未指定天數")}</span>
+                </div>
+                <span class="tag-cost">${costBadge}</span>
+              </div>
+              <h3 class="place-name">${escapeHtml(place.name)}</h3>
+              <ul class="info-list">
+                <li class="info-item">
+                  <span class="info-label">📍 地址／交通方式</span>
+                  ${escapeHtml(place.transport || "尚未填寫")}
+                </li>
+                <li class="info-item">
+                  <span class="info-label">🕒 營業時間／門票與備註</span>
+                  ${escapeHtml(place.note || "尚未填寫")}
+                </li>
+              </ul>
+            </div>
+            <div class="card-footer">
+              <button class="btn-card btn-copy" onclick="copyPlaceInfo('${place.id}')">📋 一鍵複製資訊</button>
+              <button class="btn-card btn-edit" onclick="editPlace('${place.id}')">✏️ 編輯</button>
+              <button class="btn-card btn-delete" onclick="deletePlace('${place.id}')">🗑️ 刪除</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function getCategoryIcon(category) {
+      const icons = { "景點": "🏞️", "美食": "🍜", "住宿": "🏨", "交通": "🚆" };
+      return icons[category] || "📌";
+    }
+
+    function openPlaceForm() {
+      document.getElementById("placeFormTitle").textContent = "➕ 新增旅遊地點卡片";
+      document.getElementById("editPlaceId").value = "";
+      document.getElementById("placeName").value = "";
+      document.getElementById("placeCategory").value = "景點";
+      document.getElementById("placeDay").value = "";
+      document.getElementById("placeCost").value = "";
+      document.getElementById("placeTransport").value = "";
+      document.getElementById("placeNote").value = "";
+      document.getElementById("placeFormPanel").classList.add("open");
+      document.getElementById("placeName").focus();
+    }
+
+    function closePlaceForm() {
+      document.getElementById("placeFormPanel").classList.remove("open");
+    }
+
+    function savePlace() {
+      const id = document.getElementById("editPlaceId").value;
+      const name = document.getElementById("placeName").value.trim();
+      const category = document.getElementById("placeCategory").value;
+      const day = document.getElementById("placeDay").value.trim();
+      const rawCost = document.getElementById("placeCost").value.trim();
+      const transport = document.getElementById("placeTransport").value.trim();
+      const note = document.getElementById("placeNote").value.trim();
+
+      if (!name) {
+        alert("請輸入「地點名稱」再儲存喔！");
+        document.getElementById("placeName").focus();
+        return;
+      }
+
+      const cost = rawCost === "" ? 0 : Number(rawCost);
+      if (Number.isNaN(cost) || cost < 0) {
+        alert("預估花費金額不能為負數或非數字喔！請輸入 0 以上的金額。");
+        document.getElementById("placeCost").focus();
+        return;
+      }
+
+      if (id) {
+        const index = placesData.findIndex(item => item.id === id);
+        if (index !== -1) {
+          placesData[index] = { id, name, category, day, cost, transport, note };
+        }
+        showToast("✅ 地點資訊與預算已更新！");
+      } else {
+        const newPlace = {
+          id: "p_" + Date.now(),
+          name,
+          category,
+          day,
+          cost,
+          transport,
+          note
+        };
+        placesData.unshift(newPlace);
+        showToast("🎉 已新增旅遊地點並重新計算總預算！");
+      }
+
+      localStorage.setItem("myTripPlaces_v2", JSON.stringify(placesData));
+      closePlaceForm();
+      renderPlaces();
+    }
+
+    function editPlace(id) {
+      const target = placesData.find(item => item.id === id);
+      if (!target) return;
+
+      document.getElementById("placeFormTitle").textContent = "✏️ 編輯旅遊地點卡片";
+      document.getElementById("editPlaceId").value = target.id;
+      document.getElementById("placeName").value = target.name;
+      document.getElementById("placeCategory").value = target.category;
+      document.getElementById("placeDay").value = target.day;
+      document.getElementById("placeCost").value = target.cost ?? 0;
+      document.getElementById("placeTransport").value = target.transport;
+      document.getElementById("placeNote").value = target.note;
+
+      const panel = document.getElementById("placeFormPanel");
+      panel.classList.add("open");
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function deletePlace(id) {
+      const target = placesData.find(item => item.id === id);
+      if (!target) return;
+
+      if (confirm(`確定要刪除「${target.name}」嗎？`)) {
+        placesData = placesData.filter(item => item.id !== id);
+        localStorage.setItem("myTripPlaces_v2", JSON.stringify(placesData));
+        renderPlaces();
+        showToast("🗑️ 已刪除該地點並更新總預算");
+      }
+    }
+
+    function copyPlaceInfo(id) {
+      const target = placesData.find(item => item.id === id);
+      if (!target) return;
+
+      const costText = `NT$ ${(Number(target.cost) || 0).toLocaleString()}`;
+      const textToCopy = `【${target.category}】${target.name}（${target.day || "未指定天數"}｜預估花費：${costText}）\n📍 交通/地址：${target.transport || "無"}\n🕒 備註：${target.note || "無"}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy)
+          .then(() => showToast(`📋 已複製「${target.name}」資訊！`))
+          .catch(() => fallbackCopy(textToCopy, target.name));
+      } else {
+        fallbackCopy(textToCopy, target.name);
+      }
+    }
+
+    function fallbackCopy(text, name) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      showToast(`📋 已複製「${name}」資訊！`);
+    }
+
+    function resetDefaultData() {
+      if (confirm("確定要清除目前的修改，還原成預設範例資料嗎？")) {
+        tripData = { ...DEFAULT_TRIP };
+        placesData = [...DEFAULT_PLACES];
+        localStorage.setItem("myTripOverview_v2", JSON.stringify(tripData));
+        localStorage.setItem("myTripPlaces_v2", JSON.stringify(placesData));
+        setFilter("全部");
+        renderTripOverview();
+        showToast("🔄 已還原成預設範例！");
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
